@@ -41,9 +41,7 @@
 #include <config.h>
 #include "util.h"
 
-#ifdef ENABLE_DECODING
-#include "AMadDLL.h"
-#endif // ENABLE_DECODING
+#include "AEncodeProperties.h"
 
 class ACMStream
 {
@@ -55,7 +53,7 @@ public:
 	static const bool Erase(const ACMStream * a_ACMStream);
 
 	bool init(const int nSamplesPerSec, const int nOutputSamplesPerSec, const int nChannels, const int nAvgBytesPerSec);
-	bool open();
+	bool open(const AEncodeProperties & the_Properties);
 	bool close(LPBYTE pOutputBuffer, DWORD *pOutputSize);
 
 	DWORD GetOutputSizeForInput(const DWORD the_SrcLength) const;
@@ -72,12 +70,6 @@ protected:
 	int my_AvgBytesPerSec;
 	int my_OutBytesPerSec;
 	DWORD  my_SamplesPerBlock;
-
-//	ALameDLL  m_LameDLL;
-#ifdef ENABLE_DECODING
-/// \todo use the same library as the Lame command-line
-AMadDLL   m_MadDLL;
-#endif // ENABLE_DECODING
 
 unsigned int m_WorkingBufferUseSize;
 	char m_WorkingBuffer[2304*2]; // should be at least twice my_SamplesPerBlock
