@@ -15,13 +15,13 @@ Package=<4>
     Project_Dep_Name mpglib
     End Project Dependency
     Begin Project Dependency
-    Project_Dep_Name lamelib
+    Project_Dep_Name libmp3lame
     End Project Dependency
 }}}
 
 ###############################################################################
 
-Project: "lamelib"=..\lamelib\lamelib.dsp - Package Owner=<4>
+Project: "libmp3lame"=..\libmp3lame\libmp3lame.dsp - Package Owner=<4>
 
 Package=<5>
 {{{
