@@ -23,7 +23,12 @@
 #include "mpg123.h"
 #include "mpglib.h"
 
-extern int const tabsel_123[2][3][16];
+extern const int  tabsel_123[2][3][16];
+extern const long freqs[9];
+
+#if defined( USE_LAYER_1 ) || defined ( USE_LAYER_1 )
+  extern real muls[27][64];
+#endif
 
 int head_check(unsigned long head);
 int decode_header(struct frame *fr,unsigned long newhead);
