@@ -33,7 +33,7 @@ SHARED_LIB_MAJOR = $(SHARED_LIB).@LIB_MAJOR_VERSION@
 SHARED_LIB_MINOR = $(SHARED_LIB_MAJOR).@LIB_MINOR_VERSION@
 
 # generic defaults. OS specific options go in versious sections below
-CPP_OPTS = @CPP_OPT@ -I ./include
+CPP_OPTS = @CPP_OPT@ -I ../include -I .. -I .
 CC_OPTS = -O
 AR = ar
 RANLIB = @RANLIB@
