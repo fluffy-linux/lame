@@ -320,11 +320,11 @@ all: $(PGM)
 
 # these applications are to be statically linked for now:
 # i.e dont use -L -lmp3lame, since the default will pick up the shared lib
-$(PGM):	main.o ../libmp3lame.a $(LIBS) $(OBJ)
-	$(CC) -o $(PGM)  main.o  $(OBJ) $(LIBS) $(LDFLAGS) ../libmp3lame.a
+$(PGM):	main.o ../libmp3lame/libmp3lame.a $(LIBS) $(OBJ)
+	$(CC) -o $(PGM)  main.o  $(OBJ) $(LIBS) $(LDFLAGS) ../libmp3lame/libmp3lame.a
 
-mp3rtp:	rtp.o mp3rtp.o ../libmp3lame.a $(LIBS) $(OBJ)
-	$(CC) -o mp3rtp mp3rtp.o rtp.o -L..   $(OBJ) $(LIBS) $(LDFLAGS) ../libmp3lame.a
+mp3rtp:	rtp.o mp3rtp.o ../libmp3lame/libmp3lame.a $(LIBS) $(OBJ)
+	$(CC) -o mp3rtp mp3rtp.o rtp.o -L..   $(OBJ) $(LIBS) $(LDFLAGS) ../libmp3lame/libmp3lame.a
 
 
 
