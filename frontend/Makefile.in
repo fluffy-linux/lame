@@ -34,7 +34,7 @@ INSTALL_SCRIPT = @INSTALL_SCRIPT@
 
 # generic defaults. OS specific options go in versious sections below
 PGM ?= lame
-CPP_OPTS = @CPP_OPT@ -I ../include -I ./ -I ../
+CPP_OPTS = @CPP_OPT@ -I ../include -I ./ 
 CC_OPTS = -O
 AR = ar
 RANLIB = @RANLIB@
