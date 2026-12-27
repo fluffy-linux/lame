@@ -153,11 +153,13 @@ liblamevectorneon_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
 @WITH_NEON_TRUE@am_liblamevectorneon_la_rpath =
 liblamevectorroutines_la_LIBADD =
 am__liblamevectorroutines_la_SOURCES_DIST = xmm_quantize_sub.c \
-	xmm_choose_table.c xmm_quantize_lines.c xmm_calc_sfb_noise.c
+	xmm_choose_table.c xmm_quantize_lines.c xmm_calc_sfb_noise.c \
+	xmm_fft.c
 am__objects_4 = liblamevectorroutines_la-xmm_quantize_sub.lo \
 	liblamevectorroutines_la-xmm_choose_table.lo \
 	liblamevectorroutines_la-xmm_quantize_lines.lo \
-	liblamevectorroutines_la-xmm_calc_sfb_noise.lo
+	liblamevectorroutines_la-xmm_calc_sfb_noise.lo \
+	liblamevectorroutines_la-xmm_fft.lo
 @WITH_XMM_TRUE@am_liblamevectorroutines_la_OBJECTS = $(am__objects_4)
 liblamevectorroutines_la_OBJECTS =  \
 	$(am_liblamevectorroutines_la_OBJECTS)
@@ -188,6 +190,7 @@ am__depfiles_remade =  \
 	./$(DEPDIR)/liblamevectorneon_la-neon_choose_table.Plo \
 	./$(DEPDIR)/liblamevectorroutines_la-xmm_calc_sfb_noise.Plo \
 	./$(DEPDIR)/liblamevectorroutines_la-xmm_choose_table.Plo \
+	./$(DEPDIR)/liblamevectorroutines_la-xmm_fft.Plo \
 	./$(DEPDIR)/liblamevectorroutines_la-xmm_quantize_lines.Plo \
 	./$(DEPDIR)/liblamevectorroutines_la-xmm_quantize_sub.Plo
 am__mv = mv -f
@@ -441,7 +444,7 @@ AM_CPPFLAGS = @LAME_CPPFLAGS@ \
 # Hence one library per instruction set: a baseline applies to a whole file,
 # so files that need different ones cannot share it.
 xmm_sources = xmm_quantize_sub.c xmm_choose_table.c xmm_quantize_lines.c \
-	xmm_calc_sfb_noise.c
+	xmm_calc_sfb_noise.c xmm_fft.c
 
 avx2_sources = avx2_choose_table.c avx2_quantize_lines.c
 avx512_sources = avx512_quantize_lines.c
@@ -457,7 +460,7 @@ neon_sources = neon_choose_table.c
 # on 32-bit ARM it carries the whole-file opt-in configure found.
 @WITH_NEON_TRUE@liblamevectorneon_la_SOURCES = $(neon_sources)
 @WITH_NEON_TRUE@liblamevectorneon_la_CFLAGS = $(AM_CFLAGS) @VECTOR_NEON_FLAGS@
-noinst_HEADERS = lame_intrin.h xmm_quant_kernel.h
+noinst_HEADERS = fft_kernel.h lame_intrin.h xmm_quant_kernel.h
 EXTRA_liblamevectorroutines_la_SOURCES = $(xmm_sources)
 EXTRA_liblamevectoravx2_la_SOURCES = $(avx2_sources)
 EXTRA_liblamevectoravx512_la_SOURCES = $(avx512_sources)
@@ -541,6 +544,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/liblamevectorneon_la-neon_choose_table.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/liblamevectorroutines_la-xmm_calc_sfb_noise.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/liblamevectorroutines_la-xmm_choose_table.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/liblamevectorroutines_la-xmm_fft.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/liblamevectorroutines_la-xmm_quantize_lines.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/liblamevectorroutines_la-xmm_quantize_sub.Plo@am__quote@ # am--include-marker
 
@@ -629,6 +633,13 @@ liblamevectorroutines_la-xmm_calc_sfb_noise.lo: xmm_calc_sfb_noise.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='xmm_calc_sfb_noise.c' object='liblamevectorroutines_la-xmm_calc_sfb_noise.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(liblamevectorroutines_la_CFLAGS) $(CFLAGS) -c -o liblamevectorroutines_la-xmm_calc_sfb_noise.lo `test -f 'xmm_calc_sfb_noise.c' || echo '$(srcdir)/'`xmm_calc_sfb_noise.c
+
+liblamevectorroutines_la-xmm_fft.lo: xmm_fft.c
+@am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(liblamevectorroutines_la_CFLAGS) $(CFLAGS) -MT liblamevectorroutines_la-xmm_fft.lo -MD -MP -MF $(DEPDIR)/liblamevectorroutines_la-xmm_fft.Tpo -c -o liblamevectorroutines_la-xmm_fft.lo `test -f 'xmm_fft.c' || echo '$(srcdir)/'`xmm_fft.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/liblamevectorroutines_la-xmm_fft.Tpo $(DEPDIR)/liblamevectorroutines_la-xmm_fft.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='xmm_fft.c' object='liblamevectorroutines_la-xmm_fft.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(liblamevectorroutines_la_CFLAGS) $(CFLAGS) -c -o liblamevectorroutines_la-xmm_fft.lo `test -f 'xmm_fft.c' || echo '$(srcdir)/'`xmm_fft.c
 
 mostlyclean-libtool:
 	-rm -f *.lo
@@ -807,6 +818,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/liblamevectorneon_la-neon_choose_table.Plo
 	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_calc_sfb_noise.Plo
 	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_choose_table.Plo
+	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_fft.Plo
 	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_quantize_lines.Plo
 	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_quantize_sub.Plo
 	-rm -f Makefile
@@ -860,6 +872,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/liblamevectorneon_la-neon_choose_table.Plo
 	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_calc_sfb_noise.Plo
 	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_choose_table.Plo
+	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_fft.Plo
 	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_quantize_lines.Plo
 	-rm -f ./$(DEPDIR)/liblamevectorroutines_la-xmm_quantize_sub.Plo
 	-rm -f Makefile
