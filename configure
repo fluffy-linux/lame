@@ -18061,6 +18061,40 @@ then :
 fi
 
 
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for C11 atomics" >&5
+printf %s "checking for C11 atomics... " >&6; }
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+#include <stdatomic.h>
+static atomic_int ready;
+
+int
+main (void)
+{
+
+	atomic_store_explicit(&ready, 1, memory_order_release);
+	return !atomic_load_explicit(&ready, memory_order_acquire);
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"
+then :
+
+printf '%s\n' "#define HAVE_C11_ATOMICS 1" >>confdefs.h
+
+	 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf '%s\n' "yes" >&6; }
+else case e in #(
+  e) { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; } ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+
 if test "X${ac_cv_func_strtol}" != "Xyes"; then
 	as_fn_error $? "function strtol is mandatory" "$LINENO" 5
 fi

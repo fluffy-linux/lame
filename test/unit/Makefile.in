@@ -126,8 +126,8 @@ host_triplet = @host@
 @ENABLE_UNIT_TESTS_TRUE@	test_decoder_init_fail$(EXEEXT) \
 @ENABLE_UNIT_TESTS_TRUE@	test_bitstream_reservoir$(EXEEXT) \
 @ENABLE_UNIT_TESTS_TRUE@	test_lametag_room$(EXEEXT) \
-@ENABLE_UNIT_TESTS_TRUE@	$(am__EXEEXT_1) $(am__EXEEXT_2) \
-@ENABLE_UNIT_TESTS_TRUE@	$(am__EXEEXT_3)
+@ENABLE_UNIT_TESTS_TRUE@	test_fft$(EXEEXT) $(am__EXEEXT_1) \
+@ENABLE_UNIT_TESTS_TRUE@	$(am__EXEEXT_2) $(am__EXEEXT_3)
 
 # The vectorised routines exist only where the vector code was built, so there
 # is nothing to test otherwise.
@@ -265,6 +265,13 @@ test_encode_mono_interleaved_OBJECTS =  \
 am__test_encode_nonfinite_SOURCES_DIST = test_encode_nonfinite.c
 @ENABLE_UNIT_TESTS_TRUE@am_test_encode_nonfinite_OBJECTS = test_encode_nonfinite-test_encode_nonfinite.$(OBJEXT)
 test_encode_nonfinite_OBJECTS = $(am_test_encode_nonfinite_OBJECTS)
+am__test_fft_SOURCES_DIST = test_fft.c
+@ENABLE_UNIT_TESTS_TRUE@am_test_fft_OBJECTS =  \
+@ENABLE_UNIT_TESTS_TRUE@	test_fft-test_fft.$(OBJEXT)
+test_fft_OBJECTS = $(am_test_fft_OBJECTS)
+test_fft_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
+	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
+	$(test_fft_LDFLAGS) $(LDFLAGS) -o $@
 am__test_file_times_SOURCES_DIST = test_file_times.c \
 	$(top_srcdir)/frontend/lametime.c
 am__dirstamp = $(am__leading_dot)dirstamp
@@ -450,6 +457,8 @@ am__DEPENDENCIES_1 =
 @ENABLE_UNIT_TESTS_TRUE@test_encode_nonfinite_DEPENDENCIES =  \
 @ENABLE_UNIT_TESTS_TRUE@	$(am__DEPENDENCIES_1) \
 @ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la
+@ENABLE_UNIT_TESTS_TRUE@test_fft_DEPENDENCIES = $(am__DEPENDENCIES_1) \
+@ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la
 @ENABLE_UNIT_TESTS_TRUE@test_file_times_DEPENDENCIES =  \
 @ENABLE_UNIT_TESTS_TRUE@	$(am__DEPENDENCIES_1)
 @ENABLE_UNIT_TESTS_TRUE@test_free_format_DEPENDENCIES =  \
@@ -575,6 +584,7 @@ am__depfiles_remade = $(top_builddir)/frontend/$(DEPDIR)/test_file_times-lametim
 	./$(DEPDIR)/test_encode_error_text-test_encode_error_text.Po \
 	./$(DEPDIR)/test_encode_mono_interleaved-test_encode_mono_interleaved.Po \
 	./$(DEPDIR)/test_encode_nonfinite-test_encode_nonfinite.Po \
+	./$(DEPDIR)/test_fft-test_fft.Po \
 	./$(DEPDIR)/test_file_times-test_file_times.Po \
 	./$(DEPDIR)/test_free_format-test_free_format.Po \
 	./$(DEPDIR)/test_frontend_resample-test_frontend_resample.Po \
@@ -640,8 +650,9 @@ SOURCES = $(test_bitstream_headers_SOURCES) \
 	$(test_encode_api_SOURCES) $(test_encode_clipgain_SOURCES) \
 	$(test_encode_error_text_SOURCES) \
 	$(test_encode_mono_interleaved_SOURCES) \
-	$(test_encode_nonfinite_SOURCES) $(test_file_times_SOURCES) \
-	$(test_free_format_SOURCES) $(test_frontend_resample_SOURCES) \
+	$(test_encode_nonfinite_SOURCES) $(test_fft_SOURCES) \
+	$(test_file_times_SOURCES) $(test_free_format_SOURCES) \
+	$(test_frontend_resample_SOURCES) \
 	$(test_gain_analysis_SOURCES) $(test_get_audio_aiff_SOURCES) \
 	$(test_get_audio_float_SOURCES) \
 	$(test_get_audio_truncated_SOURCES) \
@@ -669,6 +680,7 @@ DIST_SOURCES = $(am__test_bitstream_headers_SOURCES_DIST) \
 	$(am__test_encode_error_text_SOURCES_DIST) \
 	$(am__test_encode_mono_interleaved_SOURCES_DIST) \
 	$(am__test_encode_nonfinite_SOURCES_DIST) \
+	$(am__test_fft_SOURCES_DIST) \
 	$(am__test_file_times_SOURCES_DIST) \
 	$(am__test_free_format_SOURCES_DIST) \
 	$(am__test_frontend_resample_SOURCES_DIST) \
@@ -1560,6 +1572,20 @@ SH_LOG_COMPILER = $(SHELL)
 @ENABLE_UNIT_TESTS_TRUE@	-lm
 
 
+# The FFTs of the psychoacoustic model are internal, so this links the static
+# archive the way test_vector_ladder does.
+@ENABLE_UNIT_TESTS_TRUE@test_fft_SOURCES = test_fft.c
+@ENABLE_UNIT_TESTS_TRUE@test_fft_CPPFLAGS = $(AM_CPPFLAGS) $(CMOCKA_CFLAGS) \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_srcdir)/include \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_srcdir)/libmp3lame \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_builddir)
+
+@ENABLE_UNIT_TESTS_TRUE@test_fft_LDFLAGS = -static
+@ENABLE_UNIT_TESTS_TRUE@test_fft_LDADD = $(CMOCKA_LIBS) \
+@ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la \
+@ENABLE_UNIT_TESTS_TRUE@	-lm
+
+
 # The bit allocation from perceptual entropy (on_pe(), bits_in_range()) is
 # internal, so this links the static archive the way test_vector_ladder does.
 @ENABLE_UNIT_TESTS_TRUE@test_quantize_pe_SOURCES = test_quantize_pe.c
@@ -1849,6 +1875,10 @@ test_encode_mono_interleaved$(EXEEXT): $(test_encode_mono_interleaved_OBJECTS) $
 test_encode_nonfinite$(EXEEXT): $(test_encode_nonfinite_OBJECTS) $(test_encode_nonfinite_DEPENDENCIES) $(EXTRA_test_encode_nonfinite_DEPENDENCIES) 
 	$(AM_JOBSERVER)@rm -f test_encode_nonfinite$(EXEEXT)
 	$(AM_JOBSERVER)$(AM_V_CCLD)$(LINK) $(test_encode_nonfinite_OBJECTS) $(test_encode_nonfinite_LDADD) $(LIBS)
+
+test_fft$(EXEEXT): $(test_fft_OBJECTS) $(test_fft_DEPENDENCIES) $(EXTRA_test_fft_DEPENDENCIES) 
+	$(AM_JOBSERVER)@rm -f test_fft$(EXEEXT)
+	$(AM_JOBSERVER)$(AM_V_CCLD)$(test_fft_LINK) $(test_fft_OBJECTS) $(test_fft_LDADD) $(LIBS)
 $(top_builddir)/frontend/$(am__dirstamp):
 	@$(MKDIR_P) $(top_builddir)/frontend
 	@: >>$(top_builddir)/frontend/$(am__dirstamp)
@@ -1991,6 +2021,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_encode_error_text-test_encode_error_text.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_encode_mono_interleaved-test_encode_mono_interleaved.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_encode_nonfinite-test_encode_nonfinite.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_fft-test_fft.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_file_times-test_file_times.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_free_format-test_free_format.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_frontend_resample-test_frontend_resample.Po@am__quote@ # am--include-marker
@@ -2280,6 +2311,20 @@ test_encode_nonfinite-test_encode_nonfinite.obj: test_encode_nonfinite.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='test_encode_nonfinite.c' object='test_encode_nonfinite-test_encode_nonfinite.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_encode_nonfinite_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test_encode_nonfinite-test_encode_nonfinite.obj `if test -f 'test_encode_nonfinite.c'; then $(CYGPATH_W) 'test_encode_nonfinite.c'; else $(CYGPATH_W) '$(srcdir)/test_encode_nonfinite.c'; fi`
+
+test_fft-test_fft.o: test_fft.c
+@am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_fft_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_fft-test_fft.o -MD -MP -MF $(DEPDIR)/test_fft-test_fft.Tpo -c -o test_fft-test_fft.o `test -f 'test_fft.c' || echo '$(srcdir)/'`test_fft.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/test_fft-test_fft.Tpo $(DEPDIR)/test_fft-test_fft.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='test_fft.c' object='test_fft-test_fft.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_fft_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test_fft-test_fft.o `test -f 'test_fft.c' || echo '$(srcdir)/'`test_fft.c
+
+test_fft-test_fft.obj: test_fft.c
+@am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_fft_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_fft-test_fft.obj -MD -MP -MF $(DEPDIR)/test_fft-test_fft.Tpo -c -o test_fft-test_fft.obj `if test -f 'test_fft.c'; then $(CYGPATH_W) 'test_fft.c'; else $(CYGPATH_W) '$(srcdir)/test_fft.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/test_fft-test_fft.Tpo $(DEPDIR)/test_fft-test_fft.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='test_fft.c' object='test_fft-test_fft.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_fft_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test_fft-test_fft.obj `if test -f 'test_fft.c'; then $(CYGPATH_W) 'test_fft.c'; else $(CYGPATH_W) '$(srcdir)/test_fft.c'; fi`
 
 test_file_times-test_file_times.o: test_file_times.c
 @am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_file_times_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_file_times-test_file_times.o -MD -MP -MF $(DEPDIR)/test_file_times-test_file_times.Tpo -c -o test_file_times-test_file_times.o `test -f 'test_file_times.c' || echo '$(srcdir)/'`test_file_times.c
@@ -3268,6 +3313,13 @@ test_lametag_room.log: test_lametag_room$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+test_fft.log: test_fft$(EXEEXT)
+	@p='test_fft$(EXEEXT)'; \
+	b='test_fft'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 test_choose_table_vector.log: test_choose_table_vector$(EXEEXT)
 	@p='test_choose_table_vector$(EXEEXT)'; \
 	b='test_choose_table_vector'; \
@@ -3455,6 +3507,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/test_encode_error_text-test_encode_error_text.Po
 	-rm -f ./$(DEPDIR)/test_encode_mono_interleaved-test_encode_mono_interleaved.Po
 	-rm -f ./$(DEPDIR)/test_encode_nonfinite-test_encode_nonfinite.Po
+	-rm -f ./$(DEPDIR)/test_fft-test_fft.Po
 	-rm -f ./$(DEPDIR)/test_file_times-test_file_times.Po
 	-rm -f ./$(DEPDIR)/test_free_format-test_free_format.Po
 	-rm -f ./$(DEPDIR)/test_frontend_resample-test_frontend_resample.Po
@@ -3553,6 +3606,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/test_encode_error_text-test_encode_error_text.Po
 	-rm -f ./$(DEPDIR)/test_encode_mono_interleaved-test_encode_mono_interleaved.Po
 	-rm -f ./$(DEPDIR)/test_encode_nonfinite-test_encode_nonfinite.Po
+	-rm -f ./$(DEPDIR)/test_fft-test_fft.Po
 	-rm -f ./$(DEPDIR)/test_file_times-test_file_times.Po
 	-rm -f ./$(DEPDIR)/test_free_format-test_free_format.Po
 	-rm -f ./$(DEPDIR)/test_frontend_resample-test_frontend_resample.Po
