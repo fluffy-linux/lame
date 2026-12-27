@@ -693,8 +693,6 @@ WITH_SOXR_FALSE
 WITH_SOXR_TRUE
 soxr_LIBS
 soxr_CFLAGS
-LIB_WITH_DECODER_FALSE
-LIB_WITH_DECODER_TRUE
 mpg123_LIBS
 mpg123_CFLAGS
 SNDFILE_LIBS
@@ -18842,7 +18840,6 @@ fi
 
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking use of external mpg123 decoder" >&5
 printf %s "checking use of external mpg123 decoder... " >&6; }
-LIB_WITH_DECODER=false
 if test "${HAVE_MPG123}" = "yes" && test "${CONFIG_DECODER}" != "no"; then
 	{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: yes" >&5
 printf '%s\n' "yes" >&6; }
@@ -18861,14 +18858,6 @@ else
 printf '%s\n' "${CONFIG_DECODER}" >&6; }
 	fi
 fi
- if ${LIB_WITH_DECODER}; then
-  LIB_WITH_DECODER_TRUE=
-  LIB_WITH_DECODER_FALSE='#'
-else
-  LIB_WITH_DECODER_TRUE='#'
-  LIB_WITH_DECODER_FALSE=
-fi
-
 
 
 pkg_failed=no
@@ -22687,7 +22676,7 @@ fi
 
 
 
-ac_config_files="$ac_config_files Makefile test/Makefile test/unit/Makefile libmp3lame/Makefile libmp3lame/lame.pc libmp3lame/vector/Makefile frontend/Makefile mpglib/Makefile doc/Makefile doc/html/Makefile doc/man/Makefile include/Makefile Dll/Makefile misc/Makefile dshow/Makefile ACM/Makefile ACM/ADbg/Makefile ACM/ddk/Makefile ACM/tinyxml/Makefile mac/Makefile vc_solution/Makefile"
+ac_config_files="$ac_config_files Makefile test/Makefile test/unit/Makefile libmp3lame/Makefile libmp3lame/lame.pc libmp3lame/vector/Makefile frontend/Makefile doc/Makefile doc/html/Makefile doc/man/Makefile include/Makefile Dll/Makefile misc/Makefile dshow/Makefile ACM/Makefile ACM/ADbg/Makefile ACM/ddk/Makefile ACM/tinyxml/Makefile mac/Makefile vc_solution/Makefile"
 
 
 cat >confcache <<\_ACEOF
@@ -22813,10 +22802,6 @@ then :
   enableval=$enable_year2038;
 fi
 
-if test -z "${LIB_WITH_DECODER_TRUE}" && test -z "${LIB_WITH_DECODER_FALSE}"; then
-  as_fn_error $? "conditional \"LIB_WITH_DECODER\" was never defined.
-Usually this means the macro was only invoked conditionally." "$LINENO" 5
-fi
 if test -z "${WITH_SOXR_TRUE}" && test -z "${WITH_SOXR_FALSE}"; then
   as_fn_error $? "conditional \"WITH_SOXR\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
@@ -23732,7 +23717,6 @@ do
     "libmp3lame/lame.pc") CONFIG_FILES="$CONFIG_FILES libmp3lame/lame.pc" ;;
     "libmp3lame/vector/Makefile") CONFIG_FILES="$CONFIG_FILES libmp3lame/vector/Makefile" ;;
     "frontend/Makefile") CONFIG_FILES="$CONFIG_FILES frontend/Makefile" ;;
-    "mpglib/Makefile") CONFIG_FILES="$CONFIG_FILES mpglib/Makefile" ;;
     "doc/Makefile") CONFIG_FILES="$CONFIG_FILES doc/Makefile" ;;
     "doc/html/Makefile") CONFIG_FILES="$CONFIG_FILES doc/html/Makefile" ;;
     "doc/man/Makefile") CONFIG_FILES="$CONFIG_FILES doc/man/Makefile" ;;

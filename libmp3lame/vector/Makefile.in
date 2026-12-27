@@ -431,7 +431,6 @@ AUTOMAKE_OPTIONS = 1.15 foreign
 @WITH_XMM_TRUE@	$(am__append_1) $(am__append_2)
 AM_CPPFLAGS = @LAME_CPPFLAGS@ \
 	-I$(top_srcdir)/libmp3lame \
-	-I$(top_srcdir)/mpglib \
 	-I$(top_builddir)
 
 
