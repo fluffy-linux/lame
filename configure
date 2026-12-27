@@ -689,6 +689,8 @@ INTERNAL_OPTS_FALSE
 INTERNAL_OPTS_TRUE
 WITH_LAME_FRONTEND_FALSE
 WITH_LAME_FRONTEND_TRUE
+WITH_SOXR_FALSE
+WITH_SOXR_TRUE
 soxr_LIBS
 soxr_CFLAGS
 LIB_WITH_DECODER_FALSE
@@ -18972,6 +18974,14 @@ printf '%s\n' "no" >&6; }
 		as_fn_error $? "no, libsoxr not found; install it, or configure with --disable-soxr to build a LAME that does not resample" "$LINENO" 5
 	fi
 fi
+ if test "${soxr_state}" = "yes"; then
+  WITH_SOXR_TRUE=
+  WITH_SOXR_FALSE='#'
+else
+  WITH_SOXR_TRUE='#'
+  WITH_SOXR_FALSE=
+fi
+
 
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking if the lame frontend should be build" >&5
 printf %s "checking if the lame frontend should be build... " >&6; }
@@ -22805,6 +22815,10 @@ fi
 
 if test -z "${LIB_WITH_DECODER_TRUE}" && test -z "${LIB_WITH_DECODER_FALSE}"; then
   as_fn_error $? "conditional \"LIB_WITH_DECODER\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${WITH_SOXR_TRUE}" && test -z "${WITH_SOXR_FALSE}"; then
+  as_fn_error $? "conditional \"WITH_SOXR\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${WITH_LAME_FRONTEND_TRUE}" && test -z "${WITH_LAME_FRONTEND_FALSE}"; then
