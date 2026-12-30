@@ -128,6 +128,7 @@ host_triplet = @host@
 @ENABLE_UNIT_TESTS_TRUE@	test_lametag_room$(EXEEXT) \
 @ENABLE_UNIT_TESTS_TRUE@	test_fft$(EXEEXT) \
 @ENABLE_UNIT_TESTS_TRUE@	test_huffman_divide$(EXEEXT) \
+@ENABLE_UNIT_TESTS_TRUE@	test_abr_bitrate$(EXEEXT) \
 @ENABLE_UNIT_TESTS_TRUE@	$(am__EXEEXT_1) $(am__EXEEXT_2) \
 @ENABLE_UNIT_TESTS_TRUE@	$(am__EXEEXT_3)
 
@@ -201,13 +202,20 @@ CONFIG_CLEAN_VPATH_FILES =
 @ENABLE_UNIT_TESTS_TRUE@@WITH_XMM_TRUE@	test_calc_sfb_noise_vector$(EXEEXT)
 @ENABLE_UNIT_TESTS_TRUE@@WITH_NEON_TRUE@am__EXEEXT_2 = test_choose_table_neon$(EXEEXT)
 @ENABLE_UNIT_TESTS_TRUE@@HAVE_SOCKETS_TRUE@am__EXEEXT_3 = test_rtp_socket$(EXEEXT)
-am__test_bitstream_headers_SOURCES_DIST = test_bitstream_headers.c
-@ENABLE_UNIT_TESTS_TRUE@am_test_bitstream_headers_OBJECTS = test_bitstream_headers-test_bitstream_headers.$(OBJEXT)
-test_bitstream_headers_OBJECTS = $(am_test_bitstream_headers_OBJECTS)
+am__test_abr_bitrate_SOURCES_DIST = test_abr_bitrate.c
+@ENABLE_UNIT_TESTS_TRUE@am_test_abr_bitrate_OBJECTS = test_abr_bitrate-test_abr_bitrate.$(OBJEXT)
+test_abr_bitrate_OBJECTS = $(am_test_abr_bitrate_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
 am__v_lt_1 = 
+test_abr_bitrate_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
+	$(AM_CFLAGS) $(CFLAGS) $(test_abr_bitrate_LDFLAGS) $(LDFLAGS) \
+	-o $@
+am__test_bitstream_headers_SOURCES_DIST = test_bitstream_headers.c
+@ENABLE_UNIT_TESTS_TRUE@am_test_bitstream_headers_OBJECTS = test_bitstream_headers-test_bitstream_headers.$(OBJEXT)
+test_bitstream_headers_OBJECTS = $(am_test_bitstream_headers_OBJECTS)
 am__test_bitstream_reservoir_SOURCES_DIST =  \
 	test_bitstream_reservoir.c
 @ENABLE_UNIT_TESTS_TRUE@am_test_bitstream_reservoir_OBJECTS = test_bitstream_reservoir-test_bitstream_reservoir.$(OBJEXT)
@@ -419,6 +427,9 @@ am__test_vector_routines_SOURCES_DIST = test_vector_routines.c
 @ENABLE_UNIT_TESTS_TRUE@am_test_vector_routines_OBJECTS = test_vector_routines-test_vector_routines.$(OBJEXT)
 test_vector_routines_OBJECTS = $(am_test_vector_routines_OBJECTS)
 am__DEPENDENCIES_1 =
+@ENABLE_UNIT_TESTS_TRUE@test_abr_bitrate_DEPENDENCIES =  \
+@ENABLE_UNIT_TESTS_TRUE@	$(am__DEPENDENCIES_1) \
+@ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la
 @ENABLE_UNIT_TESTS_TRUE@test_bitstream_headers_DEPENDENCIES =  \
 @ENABLE_UNIT_TESTS_TRUE@	$(am__DEPENDENCIES_1) \
 @ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la
@@ -580,6 +591,7 @@ depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = $(top_builddir)/frontend/$(DEPDIR)/test_file_times-lametime.Po \
 	$(top_builddir)/frontend/$(DEPDIR)/test_rtp_socket-rtp.Po \
+	./$(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Po \
 	./$(DEPDIR)/test_bitstream_headers-test_bitstream_headers.Po \
 	./$(DEPDIR)/test_bitstream_reservoir-test_bitstream_reservoir.Po \
 	./$(DEPDIR)/test_calc_sfb_noise_vector-test_calc_sfb_noise_vector.Po \
@@ -653,7 +665,8 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(test_bitstream_headers_SOURCES) \
+SOURCES = $(test_abr_bitrate_SOURCES) \
+	$(test_bitstream_headers_SOURCES) \
 	$(test_bitstream_reservoir_SOURCES) \
 	$(test_calc_sfb_noise_vector_SOURCES) \
 	$(test_choose_table_neon_SOURCES) \
@@ -680,7 +693,8 @@ SOURCES = $(test_bitstream_headers_SOURCES) \
 	$(test_rtp_socket_SOURCES) $(test_sanity_SOURCES) \
 	$(test_set_get_SOURCES) $(test_totalframes_SOURCES) \
 	$(test_vector_ladder_SOURCES) $(test_vector_routines_SOURCES)
-DIST_SOURCES = $(am__test_bitstream_headers_SOURCES_DIST) \
+DIST_SOURCES = $(am__test_abr_bitrate_SOURCES_DIST) \
+	$(am__test_bitstream_headers_SOURCES_DIST) \
 	$(am__test_bitstream_reservoir_SOURCES_DIST) \
 	$(am__test_calc_sfb_noise_vector_SOURCES_DIST) \
 	$(am__test_choose_table_neon_SOURCES_DIST) \
@@ -1615,6 +1629,19 @@ SH_LOG_COMPILER = $(SHELL)
 @ENABLE_UNIT_TESTS_TRUE@	-lm
 
 
+# The ABR credit is internal, so this links the static archive too.
+@ENABLE_UNIT_TESTS_TRUE@test_abr_bitrate_SOURCES = test_abr_bitrate.c
+@ENABLE_UNIT_TESTS_TRUE@test_abr_bitrate_CPPFLAGS = $(AM_CPPFLAGS) $(CMOCKA_CFLAGS) \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_srcdir)/include \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_srcdir)/libmp3lame \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_builddir)
+
+@ENABLE_UNIT_TESTS_TRUE@test_abr_bitrate_LDFLAGS = -static
+@ENABLE_UNIT_TESTS_TRUE@test_abr_bitrate_LDADD = $(CMOCKA_LIBS) \
+@ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la \
+@ENABLE_UNIT_TESTS_TRUE@	-lm
+
+
 # The decoder handle and its analysis hooks are public, so this test links
 # libmp3lame and calls them directly. Built everywhere and not gated on the
 # decoder: a library without libmpg123 hands back no handle at all, and that is
@@ -1849,6 +1876,10 @@ clean-checkPROGRAMS:
 	$(am__rm_f) $(check_PROGRAMS)
 	test -z "$(EXEEXT)" || $(am__rm_f) $(check_PROGRAMS:$(EXEEXT)=)
 
+test_abr_bitrate$(EXEEXT): $(test_abr_bitrate_OBJECTS) $(test_abr_bitrate_DEPENDENCIES) $(EXTRA_test_abr_bitrate_DEPENDENCIES) 
+	$(AM_JOBSERVER)@rm -f test_abr_bitrate$(EXEEXT)
+	$(AM_JOBSERVER)$(AM_V_CCLD)$(test_abr_bitrate_LINK) $(test_abr_bitrate_OBJECTS) $(test_abr_bitrate_LDADD) $(LIBS)
+
 test_bitstream_headers$(EXEEXT): $(test_bitstream_headers_OBJECTS) $(test_bitstream_headers_DEPENDENCIES) $(EXTRA_test_bitstream_headers_DEPENDENCIES) 
 	$(AM_JOBSERVER)@rm -f test_bitstream_headers$(EXEEXT)
 	$(AM_JOBSERVER)$(AM_V_CCLD)$(LINK) $(test_bitstream_headers_OBJECTS) $(test_bitstream_headers_LDADD) $(LIBS)
@@ -2038,6 +2069,7 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@$(top_builddir)/frontend/$(DEPDIR)/test_file_times-lametime.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@$(top_builddir)/frontend/$(DEPDIR)/test_rtp_socket-rtp.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_bitstream_headers-test_bitstream_headers.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_bitstream_reservoir-test_bitstream_reservoir.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_calc_sfb_noise_vector-test_calc_sfb_noise_vector.Po@am__quote@ # am--include-marker
@@ -2121,6 +2153,20 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='$<' object='$@' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(LTCOMPILE) -c -o $@ $<
+
+test_abr_bitrate-test_abr_bitrate.o: test_abr_bitrate.c
+@am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_abr_bitrate_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_abr_bitrate-test_abr_bitrate.o -MD -MP -MF $(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Tpo -c -o test_abr_bitrate-test_abr_bitrate.o `test -f 'test_abr_bitrate.c' || echo '$(srcdir)/'`test_abr_bitrate.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Tpo $(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='test_abr_bitrate.c' object='test_abr_bitrate-test_abr_bitrate.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_abr_bitrate_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test_abr_bitrate-test_abr_bitrate.o `test -f 'test_abr_bitrate.c' || echo '$(srcdir)/'`test_abr_bitrate.c
+
+test_abr_bitrate-test_abr_bitrate.obj: test_abr_bitrate.c
+@am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_abr_bitrate_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_abr_bitrate-test_abr_bitrate.obj -MD -MP -MF $(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Tpo -c -o test_abr_bitrate-test_abr_bitrate.obj `if test -f 'test_abr_bitrate.c'; then $(CYGPATH_W) 'test_abr_bitrate.c'; else $(CYGPATH_W) '$(srcdir)/test_abr_bitrate.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Tpo $(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='test_abr_bitrate.c' object='test_abr_bitrate-test_abr_bitrate.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_abr_bitrate_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test_abr_bitrate-test_abr_bitrate.obj `if test -f 'test_abr_bitrate.c'; then $(CYGPATH_W) 'test_abr_bitrate.c'; else $(CYGPATH_W) '$(srcdir)/test_abr_bitrate.c'; fi`
 
 test_bitstream_headers-test_bitstream_headers.o: test_bitstream_headers.c
 @am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_bitstream_headers_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_bitstream_headers-test_bitstream_headers.o -MD -MP -MF $(DEPDIR)/test_bitstream_headers-test_bitstream_headers.Tpo -c -o test_bitstream_headers-test_bitstream_headers.o `test -f 'test_bitstream_headers.c' || echo '$(srcdir)/'`test_bitstream_headers.c
@@ -3375,6 +3421,13 @@ test_huffman_divide.log: test_huffman_divide$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+test_abr_bitrate.log: test_abr_bitrate$(EXEEXT)
+	@p='test_abr_bitrate$(EXEEXT)'; \
+	b='test_abr_bitrate'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 test_choose_table_vector.log: test_choose_table_vector$(EXEEXT)
 	@p='test_choose_table_vector$(EXEEXT)'; \
 	b='test_choose_table_vector'; \
@@ -3546,6 +3599,7 @@ clean-am: clean-checkPROGRAMS clean-generic clean-libtool \
 distclean: distclean-am
 	-rm -f $(top_builddir)/frontend/$(DEPDIR)/test_file_times-lametime.Po
 	-rm -f $(top_builddir)/frontend/$(DEPDIR)/test_rtp_socket-rtp.Po
+	-rm -f ./$(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Po
 	-rm -f ./$(DEPDIR)/test_bitstream_headers-test_bitstream_headers.Po
 	-rm -f ./$(DEPDIR)/test_bitstream_reservoir-test_bitstream_reservoir.Po
 	-rm -f ./$(DEPDIR)/test_calc_sfb_noise_vector-test_calc_sfb_noise_vector.Po
@@ -3646,6 +3700,7 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f $(top_builddir)/frontend/$(DEPDIR)/test_file_times-lametime.Po
 	-rm -f $(top_builddir)/frontend/$(DEPDIR)/test_rtp_socket-rtp.Po
+	-rm -f ./$(DEPDIR)/test_abr_bitrate-test_abr_bitrate.Po
 	-rm -f ./$(DEPDIR)/test_bitstream_headers-test_bitstream_headers.Po
 	-rm -f ./$(DEPDIR)/test_bitstream_reservoir-test_bitstream_reservoir.Po
 	-rm -f ./$(DEPDIR)/test_calc_sfb_noise_vector-test_calc_sfb_noise_vector.Po
