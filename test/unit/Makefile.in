@@ -126,8 +126,10 @@ host_triplet = @host@
 @ENABLE_UNIT_TESTS_TRUE@	test_decoder_init_fail$(EXEEXT) \
 @ENABLE_UNIT_TESTS_TRUE@	test_bitstream_reservoir$(EXEEXT) \
 @ENABLE_UNIT_TESTS_TRUE@	test_lametag_room$(EXEEXT) \
-@ENABLE_UNIT_TESTS_TRUE@	test_fft$(EXEEXT) $(am__EXEEXT_1) \
-@ENABLE_UNIT_TESTS_TRUE@	$(am__EXEEXT_2) $(am__EXEEXT_3)
+@ENABLE_UNIT_TESTS_TRUE@	test_fft$(EXEEXT) \
+@ENABLE_UNIT_TESTS_TRUE@	test_huffman_divide$(EXEEXT) \
+@ENABLE_UNIT_TESTS_TRUE@	$(am__EXEEXT_1) $(am__EXEEXT_2) \
+@ENABLE_UNIT_TESTS_TRUE@	$(am__EXEEXT_3)
 
 # The vectorised routines exist only where the vector code was built, so there
 # is nothing to test otherwise.
@@ -322,6 +324,13 @@ am__test_help_exit_SOURCES_DIST = test_help_exit.c parse_test_stubs.c
 @ENABLE_UNIT_TESTS_TRUE@am_test_help_exit_OBJECTS = test_help_exit-test_help_exit.$(OBJEXT) \
 @ENABLE_UNIT_TESTS_TRUE@	test_help_exit-parse_test_stubs.$(OBJEXT)
 test_help_exit_OBJECTS = $(am_test_help_exit_OBJECTS)
+am__test_huffman_divide_SOURCES_DIST = test_huffman_divide.c
+@ENABLE_UNIT_TESTS_TRUE@am_test_huffman_divide_OBJECTS = test_huffman_divide-test_huffman_divide.$(OBJEXT)
+test_huffman_divide_OBJECTS = $(am_test_huffman_divide_OBJECTS)
+test_huffman_divide_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
+	$(AM_CFLAGS) $(CFLAGS) $(test_huffman_divide_LDFLAGS) \
+	$(LDFLAGS) -o $@
 am__test_huffman_tables_SOURCES_DIST = test_huffman_tables.c
 @ENABLE_UNIT_TESTS_TRUE@am_test_huffman_tables_OBJECTS = test_huffman_tables-test_huffman_tables.$(OBJEXT)
 test_huffman_tables_OBJECTS = $(am_test_huffman_tables_OBJECTS)
@@ -498,6 +507,9 @@ am__DEPENDENCIES_1 =
 @ENABLE_UNIT_TESTS_TRUE@	$(am__DEPENDENCIES_1) \
 @ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la \
 @ENABLE_UNIT_TESTS_TRUE@	$(am__DEPENDENCIES_1)
+@ENABLE_UNIT_TESTS_TRUE@test_huffman_divide_DEPENDENCIES =  \
+@ENABLE_UNIT_TESTS_TRUE@	$(am__DEPENDENCIES_1) \
+@ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la
 @ENABLE_UNIT_TESTS_TRUE@test_huffman_tables_DEPENDENCIES =  \
 @ENABLE_UNIT_TESTS_TRUE@	$(am__DEPENDENCIES_1) \
 @ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la
@@ -600,6 +612,7 @@ am__depfiles_remade = $(top_builddir)/frontend/$(DEPDIR)/test_file_times-lametim
 	./$(DEPDIR)/test_get_audio_wav-test_stubs.Po \
 	./$(DEPDIR)/test_help_exit-parse_test_stubs.Po \
 	./$(DEPDIR)/test_help_exit-test_help_exit.Po \
+	./$(DEPDIR)/test_huffman_divide-test_huffman_divide.Po \
 	./$(DEPDIR)/test_huffman_tables-test_huffman_tables.Po \
 	./$(DEPDIR)/test_id3tag-test_id3tag.Po \
 	./$(DEPDIR)/test_id3tag_alloc-test_id3tag_alloc.Po \
@@ -657,10 +670,11 @@ SOURCES = $(test_bitstream_headers_SOURCES) \
 	$(test_get_audio_float_SOURCES) \
 	$(test_get_audio_truncated_SOURCES) \
 	$(test_get_audio_wav_SOURCES) $(test_help_exit_SOURCES) \
-	$(test_huffman_tables_SOURCES) $(test_id3tag_SOURCES) \
-	$(test_id3tag_alloc_SOURCES) $(test_lametag_room_SOURCES) \
-	$(test_lib_info_SOURCES) $(test_merge_argv_SOURCES) \
-	$(test_parse_id3_SOURCES) $(test_parse_pathlen_SOURCES) \
+	$(test_huffman_divide_SOURCES) $(test_huffman_tables_SOURCES) \
+	$(test_id3tag_SOURCES) $(test_id3tag_alloc_SOURCES) \
+	$(test_lametag_room_SOURCES) $(test_lib_info_SOURCES) \
+	$(test_merge_argv_SOURCES) $(test_parse_id3_SOURCES) \
+	$(test_parse_pathlen_SOURCES) \
 	$(test_quantize_lines_vector_SOURCES) \
 	$(test_quantize_pe_SOURCES) $(test_resample_decision_SOURCES) \
 	$(test_rtp_socket_SOURCES) $(test_sanity_SOURCES) \
@@ -690,6 +704,7 @@ DIST_SOURCES = $(am__test_bitstream_headers_SOURCES_DIST) \
 	$(am__test_get_audio_truncated_SOURCES_DIST) \
 	$(am__test_get_audio_wav_SOURCES_DIST) \
 	$(am__test_help_exit_SOURCES_DIST) \
+	$(am__test_huffman_divide_SOURCES_DIST) \
 	$(am__test_huffman_tables_SOURCES_DIST) \
 	$(am__test_id3tag_SOURCES_DIST) \
 	$(am__test_id3tag_alloc_SOURCES_DIST) \
@@ -1630,6 +1645,20 @@ SH_LOG_COMPILER = $(SHELL)
 @ENABLE_UNIT_TESTS_TRUE@	-lm
 
 
+# best_huffman_divide() and the bit counting it starts from are internal, so
+# this links the static archive the way test_vector_ladder does.
+@ENABLE_UNIT_TESTS_TRUE@test_huffman_divide_SOURCES = test_huffman_divide.c
+@ENABLE_UNIT_TESTS_TRUE@test_huffman_divide_CPPFLAGS = $(AM_CPPFLAGS) $(CMOCKA_CFLAGS) \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_srcdir)/include \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_srcdir)/libmp3lame \
+@ENABLE_UNIT_TESTS_TRUE@	-I$(top_builddir)
+
+@ENABLE_UNIT_TESTS_TRUE@test_huffman_divide_LDFLAGS = -static
+@ENABLE_UNIT_TESTS_TRUE@test_huffman_divide_LDADD = $(CMOCKA_LIBS) \
+@ENABLE_UNIT_TESTS_TRUE@	$(top_builddir)/libmp3lame/libmp3lame.la \
+@ENABLE_UNIT_TESTS_TRUE@	-lm
+
+
 # Exercises the parameter API in set_get.c. The exported getters/setters are
 # tested in every build; the internal-only tuning setters are additionally
 # tested when configured with --enable-internal (the same gate the frontend
@@ -1925,6 +1954,10 @@ test_help_exit$(EXEEXT): $(test_help_exit_OBJECTS) $(test_help_exit_DEPENDENCIES
 	$(AM_JOBSERVER)@rm -f test_help_exit$(EXEEXT)
 	$(AM_JOBSERVER)$(AM_V_CCLD)$(LINK) $(test_help_exit_OBJECTS) $(test_help_exit_LDADD) $(LIBS)
 
+test_huffman_divide$(EXEEXT): $(test_huffman_divide_OBJECTS) $(test_huffman_divide_DEPENDENCIES) $(EXTRA_test_huffman_divide_DEPENDENCIES) 
+	$(AM_JOBSERVER)@rm -f test_huffman_divide$(EXEEXT)
+	$(AM_JOBSERVER)$(AM_V_CCLD)$(test_huffman_divide_LINK) $(test_huffman_divide_OBJECTS) $(test_huffman_divide_LDADD) $(LIBS)
+
 test_huffman_tables$(EXEEXT): $(test_huffman_tables_OBJECTS) $(test_huffman_tables_DEPENDENCIES) $(EXTRA_test_huffman_tables_DEPENDENCIES) 
 	$(AM_JOBSERVER)@rm -f test_huffman_tables$(EXEEXT)
 	$(AM_JOBSERVER)$(AM_V_CCLD)$(test_huffman_tables_LINK) $(test_huffman_tables_OBJECTS) $(test_huffman_tables_LDADD) $(LIBS)
@@ -2037,6 +2070,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_get_audio_wav-test_stubs.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_help_exit-parse_test_stubs.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_help_exit-test_help_exit.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_huffman_divide-test_huffman_divide.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_huffman_tables-test_huffman_tables.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_id3tag-test_id3tag.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test_id3tag_alloc-test_id3tag_alloc.Po@am__quote@ # am--include-marker
@@ -2549,6 +2583,20 @@ test_help_exit-parse_test_stubs.obj: parse_test_stubs.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='parse_test_stubs.c' object='test_help_exit-parse_test_stubs.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_help_exit_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test_help_exit-parse_test_stubs.obj `if test -f 'parse_test_stubs.c'; then $(CYGPATH_W) 'parse_test_stubs.c'; else $(CYGPATH_W) '$(srcdir)/parse_test_stubs.c'; fi`
+
+test_huffman_divide-test_huffman_divide.o: test_huffman_divide.c
+@am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_huffman_divide_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_huffman_divide-test_huffman_divide.o -MD -MP -MF $(DEPDIR)/test_huffman_divide-test_huffman_divide.Tpo -c -o test_huffman_divide-test_huffman_divide.o `test -f 'test_huffman_divide.c' || echo '$(srcdir)/'`test_huffman_divide.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/test_huffman_divide-test_huffman_divide.Tpo $(DEPDIR)/test_huffman_divide-test_huffman_divide.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='test_huffman_divide.c' object='test_huffman_divide-test_huffman_divide.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_huffman_divide_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test_huffman_divide-test_huffman_divide.o `test -f 'test_huffman_divide.c' || echo '$(srcdir)/'`test_huffman_divide.c
+
+test_huffman_divide-test_huffman_divide.obj: test_huffman_divide.c
+@am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_huffman_divide_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_huffman_divide-test_huffman_divide.obj -MD -MP -MF $(DEPDIR)/test_huffman_divide-test_huffman_divide.Tpo -c -o test_huffman_divide-test_huffman_divide.obj `if test -f 'test_huffman_divide.c'; then $(CYGPATH_W) 'test_huffman_divide.c'; else $(CYGPATH_W) '$(srcdir)/test_huffman_divide.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/test_huffman_divide-test_huffman_divide.Tpo $(DEPDIR)/test_huffman_divide-test_huffman_divide.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_JOBSERVER)$(AM_V_CC)source='test_huffman_divide.c' object='test_huffman_divide-test_huffman_divide.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_JOBSERVER@am__nodep@)$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_huffman_divide_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test_huffman_divide-test_huffman_divide.obj `if test -f 'test_huffman_divide.c'; then $(CYGPATH_W) 'test_huffman_divide.c'; else $(CYGPATH_W) '$(srcdir)/test_huffman_divide.c'; fi`
 
 test_huffman_tables-test_huffman_tables.o: test_huffman_tables.c
 @am__fastdepCC_TRUE@	$(AM_JOBSERVER)$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_huffman_tables_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test_huffman_tables-test_huffman_tables.o -MD -MP -MF $(DEPDIR)/test_huffman_tables-test_huffman_tables.Tpo -c -o test_huffman_tables-test_huffman_tables.o `test -f 'test_huffman_tables.c' || echo '$(srcdir)/'`test_huffman_tables.c
@@ -3320,6 +3368,13 @@ test_fft.log: test_fft$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+test_huffman_divide.log: test_huffman_divide$(EXEEXT)
+	@p='test_huffman_divide$(EXEEXT)'; \
+	b='test_huffman_divide'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 test_choose_table_vector.log: test_choose_table_vector$(EXEEXT)
 	@p='test_choose_table_vector$(EXEEXT)'; \
 	b='test_choose_table_vector'; \
@@ -3523,6 +3578,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/test_get_audio_wav-test_stubs.Po
 	-rm -f ./$(DEPDIR)/test_help_exit-parse_test_stubs.Po
 	-rm -f ./$(DEPDIR)/test_help_exit-test_help_exit.Po
+	-rm -f ./$(DEPDIR)/test_huffman_divide-test_huffman_divide.Po
 	-rm -f ./$(DEPDIR)/test_huffman_tables-test_huffman_tables.Po
 	-rm -f ./$(DEPDIR)/test_id3tag-test_id3tag.Po
 	-rm -f ./$(DEPDIR)/test_id3tag_alloc-test_id3tag_alloc.Po
@@ -3622,6 +3678,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/test_get_audio_wav-test_stubs.Po
 	-rm -f ./$(DEPDIR)/test_help_exit-parse_test_stubs.Po
 	-rm -f ./$(DEPDIR)/test_help_exit-test_help_exit.Po
+	-rm -f ./$(DEPDIR)/test_huffman_divide-test_huffman_divide.Po
 	-rm -f ./$(DEPDIR)/test_huffman_tables-test_huffman_tables.Po
 	-rm -f ./$(DEPDIR)/test_id3tag-test_id3tag.Po
 	-rm -f ./$(DEPDIR)/test_id3tag_alloc-test_id3tag_alloc.Po
