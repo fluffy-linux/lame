@@ -1963,13 +1963,7 @@ parse_args_(lame_global_flags * gfp, int argc, char **argv,
                 return -2;
 
                 T_ELIF("?")
-#ifdef __unix__
-                    FILE   *fp = popen("less -Mqc", "w");
-                    long_help(gfp, fp, ProgramName, 0 /* lessmode=NO */ );
-                    pclose(fp);
-#else
                     long_help(gfp, stdout, ProgramName, 1 /* lessmode=YES */ );
-#endif
                 return -2;
 
                 T_ELIF2("preset", "alt-preset")
